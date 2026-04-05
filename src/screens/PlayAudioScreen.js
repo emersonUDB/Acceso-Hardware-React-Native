@@ -1,51 +1,28 @@
-import { useEffect, useState } from 'react';
 import { View, StyleSheet, Button, Text } from 'react-native';
-import { Audio } from 'expo-av';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+
+const audioSource = require('../../assets/audio.mp3');
 
 export default function PlayAudioScreen() {
-    const [sound, setSound] = useState(null);
-    const [status, setStatus] = useState(null);
+    const player = useAudioPlayer(audioSource);
+    const status = useAudioPlayerStatus(player);
 
-    const onPlaybackStatusUpdate = playbackStatus => {
-        if (playbackStatus.isLoaded) {
-            setStatus(playbackStatus);
-        }
-    };
-
-    async function playSound() {
-        if (sound) {
-            await sound.replayAsync();
-            return;
-        }
-
-        const { sound: newSound } = await Audio.Sound.createAsync(
-            require('../../assets/audio.mp3'),
-            { shouldPlay: true },
-            onPlaybackStatusUpdate
-        );
-        setSound(newSound);
+    function playSound() {
+        player.seekTo(0);
+        player.play();
     }
 
-    async function stopSound() {
-        if (sound) {
-            await sound.stopAsync();
-        }
+    function stopSound() {
+        player.pause();
+        player.seekTo(0);
     }
 
-    useEffect(() => {
-        return () => {
-            if (sound) {
-                sound.unloadAsync();
-            }
-        };
-    }, [sound]);
-
-    function formatTime(millis) {
-        if (!millis) return '00:00';
-        const totalSeconds = Math.floor(millis / 1000);
+    function formatTime(seconds) {
+        if (!seconds) return '00:00';
+        const totalSeconds = Math.floor(seconds);
         const minutes = Math.floor(totalSeconds / 60);
-        const seconds = totalSeconds % 60;
-        return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        const secs = totalSeconds % 60;
+        return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
     return (
@@ -55,12 +32,12 @@ export default function PlayAudioScreen() {
             <Button
                 title="Stop Sound"
                 onPress={stopSound}
-                disabled={!status?.isPlaying}
+                disabled={!status.playing}
             />
             <View style={styles.spacer} />
             {status && (
                 <Text style={styles.text}>
-                    {formatTime(status.positionMillis)} / {formatTime(status.durationMillis)}
+                    {formatTime(status.currentTime)} / {formatTime(status.duration)}
                 </Text>
             )}
         </View>

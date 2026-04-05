@@ -1,28 +1,36 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { View, StyleSheet, Button } from 'react-native';
-import { Video, ResizeMode } from 'expo-av';
+import { useVideoPlayer, VideoView } from 'expo-video';
+
+const videoSource = 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4';
 
 export default function PlayVideoScreen() {
-    const video = useRef(null);
-    const [status, setStatus] = useState({});
+    const [isPlaying, setIsPlaying] = useState(false);
+
+    const player = useVideoPlayer(videoSource, player => {
+        player.loop = true;
+    });
+
+    useEffect(() => {
+        const subscription = player.addListener('playingChange', ({ isPlaying }) => {
+            setIsPlaying(isPlaying);
+        });
+        return () => subscription.remove();
+    }, [player]);
+
     return (
         <View style={styles.container}>
-            <Video
-                ref={video}
+            <VideoView
                 style={styles.video}
-                source={{
-                    uri: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-                }}
-                useNativeControls
-                resizeMode={ResizeMode.CONTAIN}
-                isLooping
-                onPlaybackStatusUpdate={status => setStatus(() => status)}
+                player={player}
+                fullscreenOptions={{ supportedOrientations: 'landscape' }}
+                allowsPictureInPicture
             />
             <View style={styles.buttons}>
                 <Button
-                    title={status.isPlaying ? 'Pause' : 'Play'}
+                    title={isPlaying ? 'Pause' : 'Play'}
                     onPress={() =>
-                        status.isPlaying ? video.current.pauseAsync() : video.current.playAsync()
+                        isPlaying ? player.pause() : player.play()
                     }
                 />
             </View>
