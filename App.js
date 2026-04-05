@@ -1,5 +1,6 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import HomeScreen from './src/screens/HomeScreen';
 import CamaraScreen from './src/screens/CamaraScreen';
@@ -48,10 +49,11 @@ function MyDrawer() {
 }
 
 export default function App() {
-  
   return (
-    <NavigationContainer>
-      <MyDrawer />
-    </NavigationContainer>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <NavigationContainer>
+        <MyDrawer />
+      </NavigationContainer>
+    </GestureHandlerRootView>
   );
 };

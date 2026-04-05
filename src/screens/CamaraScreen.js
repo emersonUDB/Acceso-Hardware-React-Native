@@ -1,10 +1,10 @@
-import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useState, useCallback  } from 'react';
 import { Button, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 export default function CamaraScreen() {
-    const [facing, setFacing] = useState('back'); // eliminamos <CameraType>
+    const [facing, setFacing] = useState('back');
     const [permission, requestPermission] = useCameraPermissions();
     const [isActive, setIsActive] = useState(false);
 
@@ -37,14 +37,13 @@ export default function CamaraScreen() {
     return (
         <View style={styles.container}>
             {isActive && (
-                <CameraView style={styles.camera} facing={facing}>
-                    <View style={styles.buttonContainer}>
-                        <TouchableOpacity style={styles.button} onPress={toggleCameraFacing}>
-                            <Text style={styles.text}>Cambiar cámara</Text>
-                        </TouchableOpacity>
-                    </View>
-                </CameraView>
+                <CameraView style={styles.camera} facing={facing} />
             )}
+            <View style={styles.buttonContainer}>
+                <TouchableOpacity style={styles.button} onPress={toggleCameraFacing}>
+                    <Text style={styles.text}>Cambiar cámara</Text>
+                </TouchableOpacity>
+            </View>
         </View>
     );
 }
@@ -62,14 +61,16 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     buttonContainer: {
-        flex: 1,
+        position: 'absolute',
+        bottom: 40,
+        left: 0,
+        right: 0,
         flexDirection: 'row',
         backgroundColor: 'transparent',
-        margin: 64,
+        paddingHorizontal: 64,
     },
     button: {
         flex: 1,
-        alignSelf: 'flex-end',
         alignItems: 'center',
     },
     text: {
